@@ -39,7 +39,7 @@ export default function Contact() {
           <h2 className="text-2xl font-bold">Contact us</h2>
           <p className="mt-2 text-slate-600">Leave a message - we&apos;ll reply within one business day.</p>
           <div className="mt-6 grid gap-3 text-sm text-slate-700">
-            <div>Company: VIARGAMING LTD</div>
+            <div>Company: BRENZIO LTD</div>
             <div>Reg: 15847699</div>
             <div>Address: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED</div>
             <div>Email: info@ventira.co.uk</div>

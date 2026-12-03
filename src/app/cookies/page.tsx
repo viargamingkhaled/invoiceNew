@@ -10,7 +10,7 @@ const sections: PolicySection[] = [
   { 
     id: 'overview', 
     title: 'Overview', 
-    body: `This Cookies Policy explains how ventira.co.uk, operated by VIARGAMING LTD (Company No. 15847699, registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED), uses cookies and similar technologies (including localStorage, sessionStorage, pixels and other identifiers) across our website and services.
+    body: `This Cookies Policy explains how ventira.co.uk, operated by BRENZIO LTD (Company No. 15847699, registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED), uses cookies and similar technologies (including localStorage, sessionStorage, pixels and other identifiers) across our website and services.
 
 This Policy complements our Privacy Policy. By interacting with the cookie banner or continuing to browse, you can manage or provide consent to non-essential cookies as outlined below.` 
   },
@@ -101,7 +101,7 @@ Significant changes will be communicated by notice on the website or, where appr
 Email: info@ventira.co.uk
 Phone: +44 7861 902258
 
-Company: VIARGAMING LTD
+Company: BRENZIO LTD
 Registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED
 Company No.: 15847699` 
   },

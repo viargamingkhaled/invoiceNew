@@ -39,7 +39,7 @@ export default function SecurityPage() {
             "publisher": {
               "@type": "Organization",
               "name": "Ventira",
-              "legalName": "VIARGAMING LTD",
+              "legalName": "BRENZIO LTD",
               "identifier": {
                 "@type": "PropertyValue",
                 "propertyID": "Company Number",

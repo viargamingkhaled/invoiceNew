@@ -42,7 +42,7 @@ export default function ContactPage() {
                 <div className="mt-3 grid gap-4 text-sm text-slate-700">
                   <div>
                     <div className="font-medium">United Kingdom (Primary)</div>
-                    <div>VIARGAMING LTD</div>
+                    <div>BRENZIO LTD</div>
                     <div>Company number 15847699</div>
                     <div>43 Victoria Rd,<br/>Northampton, United Kingdom, NN1 5ED</div>
                   </div>

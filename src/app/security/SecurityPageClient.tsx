@@ -163,7 +163,7 @@ export default function SecurityPageClient() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <span className="font-semibold text-slate-900 min-w-[140px]">Data Controller:</span>
-                <span className="text-slate-600">VIARGAMING LTD (Company No. 15847699), United Kingdom</span>
+                <span className="text-slate-600">BRENZIO LTD (Company No. 15847699), United Kingdom</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <span className="font-semibold text-slate-900 min-w-[140px]">Registered Office:</span>

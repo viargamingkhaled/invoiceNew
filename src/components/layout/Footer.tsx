@@ -83,7 +83,7 @@ export default function Footer() {
         {/* Legal block */}
         <div className="mt-10 pt-6 border-t border-black/10 text-xs text-[#6B7280] space-y-3">
           <div className="flex flex-wrap gap-x-6 gap-y-1">
-            <span className="font-semibold text-[#374151]">VIARGAMING LTD</span>
+            <span className="font-semibold text-[#374151]">BRENZIO LTD</span>
             <span>Company No.&nbsp;15847699</span>
             <span>Registered in England &amp; Wales</span>
           </div>

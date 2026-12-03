@@ -386,7 +386,7 @@ export default function AboutPageClient() {
 
           <Card className="p-8 max-w-2xl mx-auto">
             <div className="text-center">
-              <h3 className="font-semibold text-slate-900 mb-4">VIARGAMING LTD</h3>
+              <h3 className="font-semibold text-slate-900 mb-4">BRENZIO LTD</h3>
               <div className="space-y-2 text-sm text-slate-600">
                 <p>Company number: 15847699</p>
                 <p>Registered Address:</p>
