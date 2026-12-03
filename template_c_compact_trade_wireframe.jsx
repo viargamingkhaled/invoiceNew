@@ -127,7 +127,7 @@ export default function TemplateCCompactTradeWireframe() {
 
         {/* Footer */}
         <div className="mt-auto pt-4 text-[11px] text-slate-500">
-          VIARGAMING LTD · Company number 15847699 · 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED · info@ventira.co.uk · Page 1 of 1
+          BRENZIO LTD · Company number 15847699 · 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED · info@ventira.co.uk · Page 1 of 1
         </div>
       </div>
     </PageFrame>

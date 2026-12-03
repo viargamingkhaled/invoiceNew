@@ -22,7 +22,7 @@ export default function AboutPage() {
             "@context": "https://schema.org",
             "@type": "Organization",
             "name": "Ventira",
-            "legalName": "VIARGAMING LTD",
+            "legalName": "BRENZIO LTD",
             "identifier": {
               "@type": "PropertyValue",
               "propertyID": "Company Number",

@@ -10,7 +10,7 @@ const sections: PolicySection[] = [
   { 
     id: 'general', 
     title: 'General Provisions', 
-    body: `1.1. These Terms and Conditions ("Terms") govern access to and use of ventira.co.uk and the related online services for generating and sending invoices (the "Service") operated by VIARGAMING LTD, Company No. 15847699, registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED ("Company," "we," "us," "our").
+    body: `1.1. These Terms and Conditions ("Terms") govern access to and use of ventira.co.uk and the related online services for generating and sending invoices (the "Service") operated by BRENZIO LTD, Company No. 15847699, registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED ("Company," "we," "us," "our").
 
 1.2. By visiting the Site, creating an invoice draft, topping up tokens, or using any feature of the Service, you ("you," the "Client") agree to be bound by these Terms. If you do not agree, do not use the Service.` 
   },
@@ -164,7 +164,7 @@ const sections: PolicySection[] = [
     body: `Official communications to the Company should be sent to:
 
 Email: info@ventira.co.uk
-Address: VIARGAMING LTD, 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED
+Address: BRENZIO LTD, 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED
 Phone: +44 7861 902258` 
   },
   { 
@@ -206,7 +206,7 @@ Phone: +44 7861 902258`
   { 
     id: 'company-details', 
     title: 'Company Details', 
-    body: `VIARGAMING LTD
+    body: `BRENZIO LTD
 Company number: 15847699
 Registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED
 Email: info@ventira.co.uk | Tel: +44 7861 902258` 

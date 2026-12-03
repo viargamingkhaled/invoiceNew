@@ -31,7 +31,7 @@ const sections: PolicySection[] = [
   { 
     id: 'scope', 
     title: 'Scope and Legal Note', 
-    body: `This Policy applies to refunds and cancellations relating to invoice creation, PDF export, email dispatch, template use, and other related services offered via ventira.co.uk by VIARGAMING LTD.
+    body: `This Policy applies to refunds and cancellations relating to invoice creation, PDF export, email dispatch, template use, and other related services offered via ventira.co.uk by BRENZIO LTD.
 
 Ventira operates on a pay-as-you-go basis. There are no recurring subscriptions, monthly plans, or auto-renewal charges. All Token packages are one-time purchases. The word "cancellation" in this Policy refers exclusively to the statutory 14-day cooling-off right that applies to one-time distance purchases under the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013, not to any subscription arrangement.
 
@@ -140,7 +140,7 @@ This does not affect your statutory right to seek alternative dispute resolution
 Email: info@ventira.co.uk
 Phone: +44 7861 902258
 
-Company: VIARGAMING LTD
+Company: BRENZIO LTD
 Registered office: 43 Victoria Rd, Northampton, United Kingdom, NN1 5ED
 Company No.: 15847699` 
   },
