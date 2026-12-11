@@ -7,83 +7,77 @@ interface CompactFitPreviewProps {
 export default function CompactFitPreview({ className = "" }: CompactFitPreviewProps) {
   return (
     <div className={`relative ${className}`}>
-      {/* Mini Compact Fit Preview */}
-      <div className="w-full h-full bg-white rounded-lg border border-black/5 overflow-hidden">
-        {/* Header */}
-        <div className="bg-[#14B8A6] text-white px-2 py-1">
-          <div className="text-[5px] font-semibold">IT SERVICES</div>
-          <div className="text-[4px] opacity-90">IT-2025-001</div>
-        </div>
+      {/* Matches InvoiceITServicesA4 design */}
+      <div className="w-full h-full bg-white rounded-lg border border-black/5 overflow-hidden flex flex-col">
+        <div className="px-2 pt-1.5 pb-1 flex flex-col flex-1 min-h-0">
 
-        {/* Content */}
-        <div className="p-2 h-full">
-          {/* From/To */}
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <div className="text-[4px] uppercase tracking-wide text-slate-500">Provider</div>
-              <div className="text-[5px] font-medium text-slate-800">Ventira IT</div>
-              <div className="text-[4px] text-slate-600">VAT: GB123456789</div>
-            </div>
-            <div className="flex-1">
-              <div className="text-[4px] uppercase tracking-wide text-slate-500">Client</div>
-              <div className="text-[5px] font-medium text-slate-800">Tech Startup</div>
-              <div className="text-[4px] text-slate-600">VAT: GB111222333</div>
-            </div>
-          </div>
-
-          {/* Items table - compact design */}
-          <div className="mb-2">
-            {/* Header */}
-            <div className="grid grid-cols-[6px_1fr_15px_25px] items-center text-[3px] uppercase tracking-wide bg-[#14B8A6] text-white">
-              <div className="px-0.5 py-0.5">#</div>
-              <div className="px-0.5 py-0.5">Service</div>
-              <div className="px-0.5 py-0.5 text-right">Qty</div>
-              <div className="px-0.5 py-0.5 text-right">Total</div>
-            </div>
-            {/* Rows */}
-            <div className="grid grid-cols-[6px_1fr_15px_25px] items-center text-[4px] border-b border-slate-200">
-              <div className="px-0.5 py-0.5 text-slate-500">1</div>
-              <div className="px-0.5 py-0.5 text-slate-700">Web development</div>
-              <div className="px-0.5 py-0.5 text-right tabular-nums">1</div>
-              <div className="px-0.5 py-0.5 text-right font-medium tabular-nums">£2,500</div>
-            </div>
-            <div className="grid grid-cols-[6px_1fr_15px_25px] items-center text-[4px] bg-slate-50 border-b border-slate-200">
-              <div className="px-0.5 py-0.5 text-slate-500">2</div>
-              <div className="px-0.5 py-0.5 text-slate-700">Database setup</div>
-              <div className="px-0.5 py-0.5 text-right tabular-nums">1</div>
-              <div className="px-0.5 py-0.5 text-right font-medium tabular-nums">£800</div>
-            </div>
-            <div className="grid grid-cols-[6px_1fr_15px_25px] items-center text-[4px] border-b border-slate-200">
-              <div className="px-0.5 py-0.5 text-slate-500">3</div>
-              <div className="px-0.5 py-0.5 text-slate-700">Support</div>
-              <div className="px-0.5 py-0.5 text-right tabular-nums">1</div>
-              <div className="px-0.5 py-0.5 text-right font-medium tabular-nums">£300</div>
-            </div>
-          </div>
-
-          {/* Totals */}
-          <div className="flex justify-end">
-            <div className="text-[4px] border-t border-slate-200 w-20">
-              <div className="flex justify-between py-0.5">
-                <span className="text-slate-600">Subtotal</span>
-                <span className="tabular-nums">£3,600</span>
-              </div>
-              <div className="flex justify-between py-0.5">
-                <span className="text-slate-600">VAT</span>
-                <span className="tabular-nums">£720</span>
-              </div>
-              <div className="flex justify-between py-0.5 border-t border-slate-200 font-semibold">
-                <span>Total</span>
-                <span className="tabular-nums">£4,320</span>
+          {/* Header: INVOICE left, logo placeholder right */}
+          <div className="flex items-start justify-between mb-1 flex-shrink-0">
+            <div>
+              <div className="text-[6px] font-semibold text-slate-800">INVOICE</div>
+              <div className="grid grid-cols-2 gap-x-2 text-[3px] text-slate-500 tabular-nums mt-0.5">
+                <span>№</span><span>VI-2025-001</span>
+                <span>Date</span><span>2025-01-15</span>
+                <span>Due</span><span>2025-01-29</span>
               </div>
             </div>
+            <div className="w-10 h-3 rounded border border-dashed border-slate-300 bg-slate-100 flex-shrink-0" />
           </div>
 
-          {/* Notes */}
-          <div className="mt-1">
-            <div className="text-[3px] uppercase tracking-wide text-slate-500">Notes</div>
-            <div className="text-[4px] text-slate-600">Monthly support included</div>
+          {/* From / Bill to — solid border, bg-slate-50 */}
+          <div className="flex gap-1 mb-1.5 flex-shrink-0">
+            <div className="flex-1 border border-slate-200 rounded px-1 py-0.5 bg-slate-50">
+              <div className="text-[3px] text-slate-400 mb-0.5">From</div>
+              <div className="text-[4px] font-semibold text-slate-800">Ventira Ltd</div>
+              <div className="text-[3px] text-slate-400">VAT GB123456789</div>
+            </div>
+            <div className="flex-1 border border-slate-200 rounded px-1 py-0.5 bg-slate-50">
+              <div className="text-[3px] text-slate-400 mb-0.5">Bill to</div>
+              <div className="text-[4px] font-semibold text-slate-800">Client Co Ltd</div>
+              <div className="text-[3px] text-slate-400">VAT GB987654321</div>
+            </div>
           </div>
+
+          {/* Items table — solid border, grey header */}
+          <div className="flex-1 min-h-0">
+            <div className="text-[3.5px] font-semibold text-slate-700 mb-0.5">Items</div>
+            <div className="rounded border border-slate-200 overflow-hidden">
+              <div className="grid grid-cols-[1fr_14px_28px_14px_28px] bg-slate-50 border-b border-slate-200">
+                <div className="px-1 py-0.5 text-[3px] text-slate-500">Description</div>
+                <div className="px-1 py-0.5 text-[3px] text-slate-500 text-right">Qty</div>
+                <div className="px-1 py-0.5 text-[3px] text-slate-500 text-right">Unit</div>
+                <div className="px-1 py-0.5 text-[3px] text-slate-500 text-right">Tax</div>
+                <div className="px-1 py-0.5 text-[3px] text-slate-500 text-right">Total</div>
+              </div>
+              <div className="grid grid-cols-[1fr_14px_28px_14px_28px] border-t border-slate-100">
+                <div className="px-1 py-0.5 text-[3.5px] text-slate-700">Design workshop</div>
+                <div className="px-1 py-0.5 text-[3.5px] text-right tabular-nums">2</div>
+                <div className="px-1 py-0.5 text-[3.5px] text-right tabular-nums">600</div>
+                <div className="px-1 py-0.5 text-[3.5px] text-right tabular-nums">20%</div>
+                <div className="px-1 py-0.5 text-[3.5px] font-medium text-right tabular-nums">1 440</div>
+              </div>
+              <div className="grid grid-cols-[1fr_14px_28px_14px_28px] border-t border-slate-100">
+                <div className="px-1 py-0.5 text-[3.5px] text-slate-700">UI template</div>
+                <div className="px-1 py-0.5 text-[3.5px] text-right tabular-nums">1</div>
+                <div className="px-1 py-0.5 text-[3.5px] text-right tabular-nums">250</div>
+                <div className="px-1 py-0.5 text-[3.5px] text-right tabular-nums">0%</div>
+                <div className="px-1 py-0.5 text-[3.5px] font-medium text-right tabular-nums">250</div>
+              </div>
+            </div>
+
+            {/* Invoice summary box — rounded border, right-aligned */}
+            <div className="flex justify-end mt-1">
+              <div className="border border-slate-200 rounded-lg px-1.5 py-1 w-28 text-[3.5px]">
+                <div className="text-[3px] font-semibold text-slate-700 mb-0.5">Invoice summary</div>
+                <div className="flex justify-between text-slate-500"><span>Subtotal</span><span className="tabular-nums">EUR 1 450</span></div>
+                <div className="flex justify-between text-slate-500"><span>Tax</span><span className="tabular-nums">EUR 240</span></div>
+                <div className="border-t border-slate-200 mt-0.5 pt-0.5 flex justify-between font-semibold text-slate-800">
+                  <span>Total</span><span className="tabular-nums">EUR 1 690</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>

@@ -108,7 +108,19 @@ export default function TemplateModal({
             {/* Content */}
             <div className="overflow-y-auto max-h-[calc(90vh-120px)]">
               <div className="p-6">
-                <div className="bg-slate-100 rounded-xl p-4 overflow-x-auto">
+                {/* data-preview-modal scopes the CSS override below */}
+                <div data-preview-modal className="bg-slate-100 rounded-xl p-4 overflow-x-auto">
+                  {/* Override print-only visibility so templates render in the modal */}
+                  <style dangerouslySetInnerHTML={{ __html: `
+                    [data-preview-modal] #print-area,
+                    [data-preview-modal] #dash-print-area {
+                      display: block !important;
+                      position: static !important;
+                      width: auto !important;
+                      left: auto !important;
+                      top: auto !important;
+                    }
+                  `}} />
                   <TemplateComponent {...getTemplateProps(templateId)} />
                 </div>
               </div>

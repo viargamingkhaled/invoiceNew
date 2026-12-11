@@ -232,10 +232,7 @@ export default function Header() {
               </div>
               <Link href="/pricing" className="rounded-xl bg-[#0F766E] hover:bg-[#0C5F59] text-white px-3 py-1.5 text-sm transition-colors">Top-Up</Link>
               <button
-                onClick={() => {
-                  signOut({ redirect: false });
-                  window.location.href = window.location.origin + '/';
-                }}
+                onClick={() => signOut({ callbackUrl: '/' })}
                 className="rounded-xl bg-[#0B1221] hover:bg-[#0A0F1A] text-white px-4 py-2 text-sm transition-colors"
               >
                 Sign out
@@ -353,11 +350,7 @@ export default function Header() {
                         </div>
                         <Link href="/pricing" className="rounded-xl bg-[#0F766E] hover:bg-[#0C5F59] text-white px-4 py-2 text-sm text-center" onClick={closeMobile}>Top-Up</Link>
                         <button
-                          onClick={() => { 
-                            closeMobile(); 
-                            signOut({ redirect: false });
-                            window.location.href = window.location.origin + '/';
-                          }}
+                          onClick={() => { closeMobile(); signOut({ callbackUrl: '/' }); }}
                           className="rounded-xl bg-[#0B1221] hover:bg-[#0A0F1A] text-white px-4 py-2 text-sm"
                         >
                           Sign out

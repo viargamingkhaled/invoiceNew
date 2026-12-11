@@ -130,6 +130,10 @@ export default function TemplatesGallery() {
         return {
           invoice: mockInvoice
         };
+      case 'pro-ledger':
+      case 'compact-fit':
+      case 'modern-stripe':
+        return { invoice: mockInvoice };
       default:
         return baseProps;
     }
