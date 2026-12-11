@@ -555,8 +555,11 @@ function ModalInvoiceView({ invoice, onClose, onDownload, onSendEmail, onRefresh
               <div className="text-sm text-slate-700">Totals: Subtotal <b>{fmtMoney(totals.subtotal, invoice.currency)}</b> · Tax <b>{fmtMoney(totals.tax, invoice.currency)}</b> · Total <b>{fmtMoney(totals.total, invoice.currency)}</b></div>
               <div className="ml-auto flex items-center gap-2">
                 <button className="text-sm underline" onClick={async()=>{
-                  await fetch('/api/company', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(company) });
-                  await fetch(`/api/invoices/${invoice.id}`, {
+                  // Save company profile (silent — non-blocking)
+                  fetch('/api/company', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(company) }).catch(()=>{});
+
+                  // Save invoice (client meta + items)
+                  const res = await fetch(`/api/invoices/${invoice.id}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -565,6 +568,13 @@ function ModalInvoiceView({ invoice, onClose, onDownload, onSendEmail, onRefresh
                       items: items.map(it=>({ description: it.desc, quantity: it.qty, rate: it.rate, tax: it.tax }))
                     })
                   });
+
+                  if (!res.ok) {
+                    const j = await res.json().catch(()=>({ error: 'Failed to save' }));
+                    alert(j.error || 'Failed to save invoice');
+                    return;
+                  }
+
                   setEditing(false);
                   await onRefresh(invoice.id);
                 }}>Save</button>

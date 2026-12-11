@@ -18,7 +18,14 @@
 Notes:
 - CLI also works if you run `npx vercel login` once on this machine.
 - Build uses `npm run build` which includes Prisma `migrate deploy`.
-- Ensure `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and any SMTP vars are configured in Vercel Project → Settings → Environment.
+- Ensure `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and any SMTP vars are configured in Vercel Project → Settings → Environment. See also the "PDF generation" section below for `BROWSERLESS_TOKEN`.
+
+## PDF generation
+
+PDF rendering (`GET /api/pdf/[id]`) calls the Browserless Cloud REST API. Configure these in Vercel Project → Settings → Environment:
+
+- `BROWSERLESS_TOKEN` (required) — API token from browserless.io. Without it, the route returns HTTP 503 `{ "error": "PDF service not configured. Contact support." }`.
+- `BROWSERLESS_BASE_URL` (optional) — defaults to `https://production-sfo.browserless.io`. Override only if using a different Browserless region.
 
 ## GitHub Actions (auto-deploy on push)
 
