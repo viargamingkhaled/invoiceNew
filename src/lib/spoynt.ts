@@ -44,7 +44,10 @@ export function verifyCallbackSignature(rawBody: string, signature: string, isTe
     .update(secretKey + rawBody + secretKey)
     .digest('base64');
   
-  return signature === expectedSignature;
+  // Constant-time comparison so the signature cannot be guessed byte by byte
+  const given = Buffer.from(signature);
+  const expected = Buffer.from(expectedSignature);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
 export interface CreatePaymentParams {

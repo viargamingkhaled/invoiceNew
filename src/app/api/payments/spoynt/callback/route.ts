@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { prisma } from '@/lib/prisma';
 import { verifyCallbackSignature, isPaymentSuccessful, isPaymentFailed, isPaymentPending } from '@/lib/spoynt';
-import { convertToGBP, TOKENS_PER_GBP, isValidCurrency } from '@/lib/currency';
+import { convertToGBP, TOKENS_PER_GBP } from '@/lib/currency';
+import { creditTokens } from '@/lib/tokens';
 import type { Currency } from '@/lib/currency';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,20 +104,31 @@ export async function POST(req: Request) {
     const referenceId = attributes.reference_id;
     const status = attributes.status ?? '';
     const resolution = attributes.resolution;
-    const amount = attributes.amount ?? 0;
+    const amount = Number(attributes.amount ?? 0);
     const currency = attributes.currency ?? 'GBP';
 
     console.log(`🟣 [CALLBACK] Processing: ${spoyntPaymentId} - Status: ${status}, Resolution: ${resolution}`);
 
+    // Production never creates test-mode payments, so a test-mode callback
+    // there must not move real balances.
+    if (isTestMode && process.env.NODE_ENV === 'production') {
+      console.warn('⚠️ [CALLBACK] Ignoring test-mode callback in production');
+      return NextResponse.json({ received: true, message: 'Test mode ignored' });
+    }
+
+    // Only match on identifiers that are actually present: an undefined
+    // field becomes an empty filter in Prisma and would match any payment.
+    const lookup = [
+      ...(spoyntPaymentId ? [{ spoyntPaymentId }] : []),
+      ...(referenceId ? [{ referenceId }] : []),
+    ];
+    if (lookup.length === 0) {
+      console.error('❌ Callback has neither payment id nor reference id');
+      return NextResponse.json({ error: 'Missing payment identifiers' }, { status: 400 });
+    }
+
     // Find payment in database
-    const payment = await prisma.payment.findFirst({
-      where: {
-        OR: [
-          { spoyntPaymentId },
-          { referenceId },
-        ],
-      },
-    });
+    const payment = await prisma.payment.findFirst({ where: { OR: lookup } });
 
     if (!payment) {
       console.error(`Payment not found: ${spoyntPaymentId} / ${referenceId}`);
@@ -132,39 +144,36 @@ export async function POST(req: Request) {
 
     // Process based on payment status
     if (isPaymentSuccessful(status)) {
+      // Credit exactly what we charged for; refuse callbacks that disagree with our record
+      const expectedAmount = Number(payment.amount);
+      if (currency !== payment.currency || Math.abs(amount - expectedAmount) > 0.01) {
+        console.error(`❌ [CALLBACK] Amount mismatch for ${payment.id}: got ${amount} ${currency}, expected ${expectedAmount} ${payment.currency}`);
+        await prisma.payment.update({
+          where: { id: payment.id },
+          data: { errorMessage: `Amount mismatch: got ${amount} ${currency}` },
+        });
+        return NextResponse.json({ received: true, message: 'Amount mismatch' });
+      }
+
       // Payment successful - add tokens to user balance
       const txResult = await prisma.$transaction(async (tx: TxClient) => {
-        // Update payment status
-        await tx.payment.update({
-          where: { id: payment.id },
+        // Claim the payment atomically: if two callbacks race, only one
+        // flips the status and credits tokens.
+        const claimed = await tx.payment.updateMany({
+          where: { id: payment.id, status: { notIn: ['completed', 'failed'] } },
           data: {
             status: 'completed',
             spoyntPaymentId,
             completedAt: new Date(),
           },
         });
-
-        // Get user
-        const user = await tx.user.findUnique({
-          where: { id: payment.userId },
-          select: { tokenBalance: true },
-        });
-
-        if (!user) {
-          throw new Error('User not found');
-        }
+        if (claimed.count === 0) return null;
 
         // Calculate tokens
-        const paymentCurrency: Currency = isValidCurrency(currency) ? currency : 'GBP';
-        const amountGBP = convertToGBP(amount, paymentCurrency);
+        const paymentCurrency: Currency = payment.currency;
+        const amountGBP = convertToGBP(expectedAmount, paymentCurrency);
         const tokensToAdd = Math.round(amountGBP * TOKENS_PER_GBP);
-        const newBalance = user.tokenBalance + tokensToAdd;
-
-        // Update user balance
-        await tx.user.update({
-          where: { id: payment.userId },
-          data: { tokenBalance: newBalance },
-        });
+        const newBalance = await creditTokens(tx, payment.userId, tokensToAdd);
 
         // Create ledger entry
         await tx.ledgerEntry.create({
@@ -174,7 +183,7 @@ export async function POST(req: Request) {
             delta: tokensToAdd,
             balanceAfter: newBalance,
             currency: paymentCurrency,
-            amount: amount,
+            amount: expectedAmount,
             receiptUrl: `https://ventira.co.uk/payment/receipt/${payment.id}`,
           },
         });
@@ -182,6 +191,11 @@ export async function POST(req: Request) {
         console.log(`Added ${tokensToAdd} tokens to user ${payment.userId}. New balance: ${newBalance}`);
         return { tokensToAdd, newBalance, paymentCurrency };
       });
+
+      if (!txResult) {
+        console.log(`Payment ${payment.id} was completed by a concurrent callback`);
+        return NextResponse.json({ received: true, message: 'Already processed' });
+      }
 
       // Send payment confirmation email. Failure here must NOT change the
       // 200 response — Spoynt would retry the callback and we'd double-credit.
@@ -295,8 +309,9 @@ export async function POST(req: Request) {
 
     } else if (isPaymentFailed(status)) {
       // Payment failed
-      await prisma.payment.update({
-        where: { id: payment.id },
+      // Guarded so a late "failed" can never overwrite a completed payment
+      await prisma.payment.updateMany({
+        where: { id: payment.id, status: { notIn: ['completed', 'failed'] } },
         data: {
           status: 'failed',
           errorMessage: resolution || 'Payment failed',
@@ -307,8 +322,8 @@ export async function POST(req: Request) {
 
     } else if (isPaymentPending(status)) {
       // Payment pending - update status
-      await prisma.payment.update({
-        where: { id: payment.id },
+      await prisma.payment.updateMany({
+        where: { id: payment.id, status: { notIn: ['completed', 'failed'] } },
         data: {
           status: 'processing',
           spoyntPaymentId,

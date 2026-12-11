@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import type { $Enums } from '@prisma/client';
+import { isValidCurrency, type Currency } from '@/lib/currency';
+import { deductTokens, INVOICE_TOKEN_COST } from '@/lib/tokens';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +25,8 @@ export async function POST(req: Request) {
     const userId = session.user.id;
 
     const body = await req.json().catch(() => ({}));
-    const currency = (body.currency as string) || (session.user.currency ?? 'EUR');
+    const rawCurrency = (body.currency as string) || session.user.currency || 'GBP';
+    const currency: Currency = isValidCurrency(rawCurrency) ? rawCurrency : 'GBP';
     const client = (body.client as string) || 'New Client';
     const toDec = (v: string | number | null | undefined): string => typeof v === 'number' ? v.toFixed(2) : (Number(v ?? 0)).toFixed(2);
     const subtotal = toDec(body.subtotal ?? 100);
@@ -37,9 +40,9 @@ export async function POST(req: Request) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         return await prisma.$transaction(async (tx) => {
-          const user = await tx.user.findUnique({ where: { id: userId }, select: { tokenBalance: true } });
-          if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
-          if (user.tokenBalance < 10) return NextResponse.json({ error: 'Not enough tokens' }, { status: 400 });
+          // Charge first: the conditional update makes check-and-deduct atomic
+          const newBalance = await deductTokens(tx, userId, INVOICE_TOKEN_COST);
+          if (newBalance === null) return NextResponse.json({ error: 'Not enough tokens' }, { status: 400 });
 
           const last = await tx.invoice.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } });
           const baseNum = (last?.number && parseInt(last.number.split('-').pop() || '0', 10) + 1) || 245;
@@ -64,13 +67,11 @@ export async function POST(req: Request) {
             include: { items: true },
           });
 
-          const newBalance = user.tokenBalance - 10;
-          await tx.user.update({ where: { id: userId }, data: { tokenBalance: newBalance } });
           await tx.ledgerEntry.create({
             data: {
               userId,
               type: 'Invoice',
-              delta: -10,
+              delta: -INVOICE_TOKEN_COST,
               balanceAfter: newBalance,
               invoiceNumber: number,
             },

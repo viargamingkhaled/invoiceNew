@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import type { $Enums } from '@prisma/client';
+import { isValidCurrency, type Currency } from '@/lib/currency';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,8 @@ export async function POST(req: Request) {
     const userId = session.user.id;
 
     const body = await req.json().catch(() => ({}));
-    const currency = (body.currency as string) || (session.user.currency ?? 'EUR');
+    const rawCurrency = (body.currency as string) || session.user.currency || 'GBP';
+    const currency: Currency = isValidCurrency(rawCurrency) ? rawCurrency : 'GBP';
     const client = (body.client as string) || 'New Client';
     const toDec = (v: string | number | null | undefined): string => typeof v === 'number' ? v.toFixed(2) : (Number(v ?? 0)).toFixed(2);
     const subtotal = toDec(body.subtotal ?? 0);

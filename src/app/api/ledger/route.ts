@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { isValidCurrency } from '@/lib/currency';
 import type { Currency } from '@/lib/currency';
+import { deductTokens } from '@/lib/tokens';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,18 +42,14 @@ export async function POST(req: Request) {
 
   const rawCurrency = (body.currency as string) || session.user.currency || 'GBP';
   const currency: Currency = isValidCurrency(rawCurrency) ? rawCurrency : 'GBP';
-  const delta = -Math.abs(Number(body.delta ?? 0));
+  const delta = -Math.abs(Math.round(Number(body.delta ?? 0)));
 
-  if (delta === 0) return NextResponse.json({ error: 'delta required' }, { status: 400 });
+  if (!Number.isFinite(delta) || delta === 0) return NextResponse.json({ error: 'delta required' }, { status: 400 });
 
   return await prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({ where: { id: userId }, select: { tokenBalance: true } });
-    if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    const newBalance = await deductTokens(tx, userId, -delta);
+    if (newBalance === null) return NextResponse.json({ error: 'Insufficient token balance' }, { status: 400 });
 
-    const newBalance = user.tokenBalance + delta;
-    if (newBalance < 0) return NextResponse.json({ error: 'Insufficient token balance' }, { status: 400 });
-
-    await tx.user.update({ where: { id: userId }, data: { tokenBalance: newBalance } });
     const entry = await tx.ledgerEntry.create({
       data: {
         userId,
