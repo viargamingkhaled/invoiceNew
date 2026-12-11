@@ -113,7 +113,7 @@ model Invoice {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  number    String   @unique
+  number    String
   date      DateTime
   due       DateTime?
   client    String
@@ -126,6 +126,9 @@ model Invoice {
   createdAt DateTime @default(now())
 
   items InvoiceItem[]
+
+  // Invoice numbers are a per-user sequence, so they only need to be unique per user
+  @@unique([userId, number])
 }
 
 model InvoiceItem {
