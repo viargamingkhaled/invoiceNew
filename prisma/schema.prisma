@@ -170,3 +170,15 @@ model Payment {
   createdAt       DateTime  @default(now())
   completedAt     DateTime?
 }
+
+// Status page email subscribers. Also backs the subscribe endpoint's
+// spam protection (one confirmation per address, per-IP and global limits).
+model StatusSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  ipHash    String?  // salted SHA-256 of the client IP, never the raw IP
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}

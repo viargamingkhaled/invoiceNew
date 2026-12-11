@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Section from '@/components/layout/Section';
@@ -8,6 +9,40 @@ import Button from '@/components/ui/Button';
 import { THEME } from '@/lib/theme';
 
 export default function StatusPageClient() {
+  const [subEmail, setSubEmail] = useState('');
+  const [subState, setSubState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [subError, setSubError] = useState('');
+  // Honeypot: hidden from people; bots that fill it are silently ignored by the API
+  const [subWebsite, setSubWebsite] = useState('');
+
+  const handleSubscribe = async () => {
+    if (!subEmail.includes('@')) {
+      setSubError('Please enter a valid email address.');
+      setSubState('error');
+      return;
+    }
+    setSubState('loading');
+    try {
+      const res = await fetch('/api/status/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: subEmail, website: subWebsite }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(
+          res.status === 429
+            ? 'Too many attempts. Please try again later.'
+            : j.error || 'Something went wrong. Try again.',
+        );
+      }
+      setSubState('success');
+    } catch (e) {
+      setSubError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
+      setSubState('error');
+    }
+  };
+
 
   // Real-time status data
   const statusData = {
@@ -271,32 +306,45 @@ export default function StatusPageClient() {
                 
                 <div className="flex gap-2">
                   <input
+                    type="text"
+                    name="website"
+                    value={subWebsite}
+                    onChange={(e) => setSubWebsite(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                  />
+                  <input
                     type="email"
                     placeholder="your@email.com"
-                    className="flex-1 px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={subEmail}
+                    onChange={(e) => setSubEmail(e.target.value)}
+                    disabled={subState === 'loading' || subState === 'success'}
+                    className="flex-1 px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-slate-100 disabled:cursor-not-allowed"
                   />
-                  <Button size="sm" className="px-6">
-                    Subscribe
+                  <Button
+                    size="sm"
+                    className="px-6"
+                    onClick={handleSubscribe}
+                    disabled={subState === 'loading' || subState === 'success'}
+                  >
+                    {subState === 'loading' ? 'Subscribing…' : 'Subscribe'}
                   </Button>
                 </div>
+                {subState === 'success' && (
+                  <p className="mt-3 text-sm text-emerald-700 text-center">You&apos;re subscribed!</p>
+                )}
+                {subState === 'error' && (
+                  <p className="mt-3 text-sm text-red-600 text-center">{subError || 'Something went wrong. Try again.'}</p>
+                )}
               </div>
               
               <div className="pt-6 border-t border-slate-200 text-center">
                 <p className="text-sm text-slate-600 mb-3">Alternative options:</p>
-                <div className="flex flex-col gap-2">
-                  <Link href="/status/rss.xml" className="text-blue-600 hover:underline text-sm font-medium inline-flex items-center justify-center gap-1">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z" />
-                    </svg>
-                    RSS/Atom Feed
-                  </Link>
-                  <Link href="https://twitter.com/ventira_status" className="text-blue-600 hover:underline text-sm font-medium inline-flex items-center justify-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                    </svg>
-                    Twitter Updates
-                  </Link>
-                </div>
+                <p className="text-sm text-slate-500 italic">
+                  Alternative notification channels coming soon.
+                </p>
               </div>
             </div>
           </Card>
