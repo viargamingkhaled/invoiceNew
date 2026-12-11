@@ -1,9 +1,5 @@
 {
   "functions": {
-    "src/app/api/pdf/generate/route.ts": {
-      "includeFiles": "node_modules/@sparticuz/chromium/**",
-      "maxDuration": 60
-    },
     "src/app/api/pdf/[id]/route.ts": {
       "includeFiles": "node_modules/@sparticuz/chromium/**",
       "maxDuration": 60
@@ -14,5 +10,3 @@
     }
   }
 }
-
-

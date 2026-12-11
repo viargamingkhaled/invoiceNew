@@ -1,6 +1,7 @@
 ﻿import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 // Switched to Browserless Cloud to avoid Chromium issues on Vercel
 
 export const runtime = "nodejs";
@@ -14,6 +15,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     
     const session = await getServerSession(authOptions);
     if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Only the owner may export, and only once the invoice has been paid for (not a free draft)
+    const owned = await prisma.invoice.findFirst({ where: { id, userId: session.user.id }, select: { status: true } });
+    if (!owned) return NextResponse.json({ error: 'Invoice not found' }, { status: 404 });
+    if (owned.status === 'Draft') {
+      return NextResponse.json({ error: 'Finalize the draft before downloading the PDF' }, { status: 400 });
+    }
 
     const baseUrl = process.env.NEXTAUTH_URL || process.env.VERCEL_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const origin = baseUrl.startsWith('http') ? baseUrl : `https://${baseUrl}`;

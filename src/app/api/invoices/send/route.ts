@@ -55,6 +55,13 @@ export async function POST(req: Request) {
       );
     }
 
+    if (invoice.status === "Draft") {
+      return NextResponse.json(
+        { message: "Finalize the draft before sending it" },
+        { status: 400 },
+      );
+    }
+
     console.log(`[INVOICE_SEND] Generating PDF for invoice ${invoice.id}`);
     
     // Generate PDF directly instead of fetching from API

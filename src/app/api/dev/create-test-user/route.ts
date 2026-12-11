@@ -3,6 +3,10 @@ import bcrypt from "bcrypt";
 import { NextResponse } from "next/server";
 
 export async function POST() {
+  // Creates a known-password account with free tokens: development only
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   try {
     console.log("Creating test user via API...");
 

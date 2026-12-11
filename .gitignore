@@ -111,3 +111,5 @@ temp/
 
 # PDF generation temp files
 temp_pdf_*
+# Nested local clone of this repo (not part of the project)
+invoiceNew/
