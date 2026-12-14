@@ -138,12 +138,18 @@ export async function createPaymentInvoice(params: CreatePaymentParams): Promise
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       console.error('❌ [SPOYNT LIB] API Error:', response.status, JSON.stringify(errorData, null, 2));
-      if (response.status === 401) {
-        console.error('❌ [SPOYNT LIB] Spoynt rejected our credentials: check SPOYNT_ACCOUNT_ID and SPOYNT_API_KEY');
-      }
+      // Validation errors carry the reason in `detail`, but authentication errors
+      // carry it in `status`: {"errors":[{"status":"<reason>","code":"401"}]}
+      const apiError = errorData.errors?.[0];
+      const reason = apiError?.detail || apiError?.title || apiError?.status;
+      const requestId = response.headers.get('x-request-id');
+      if (requestId) console.error('❌ [SPOYNT LIB] Spoynt x-request-id:', requestId);
       return {
         success: false,
-        error: errorData.errors?.[0]?.detail || `API error: ${response.status}`,
+        error:
+          response.status === 401
+            ? `API error: 401${reason ? ` - ${reason}` : ''}${requestId ? ` (request ${requestId})` : ''}`
+            : reason || `API error: ${response.status}`,
       };
     }
 
