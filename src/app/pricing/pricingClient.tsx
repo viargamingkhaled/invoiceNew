@@ -291,6 +291,7 @@ export default function PricingClient() {
             onPurchase={(amount, curr) => handlePurchase(null, amount)}
             termsAccepted={termsAccepted}
             setTermsAccepted={setTermsAccepted}
+            loading={isLoading === 'custom'}
           />
         </div>
 
@@ -357,12 +358,14 @@ function CustomPlanCard({
   currency, 
   onPurchase, 
   termsAccepted, 
-  setTermsAccepted 
+  setTermsAccepted,
+  loading,
 }: { 
   currency: Currency; 
   onPurchase: (amount: number, currency: Currency) => void;
   termsAccepted: boolean;
   setTermsAccepted: (accepted: boolean) => void;
+  loading: boolean;
 }) {
   const limits = CURRENCY_LIMITS[currency] || DEFAULT_LIMITS;
   const [priceInput, setPriceInput] = useState<string>(String(limits.min));
@@ -418,8 +421,8 @@ function CustomPlanCard({
             I confirm that I have read and agree to the Terms of Purchase, Service Delivery, and Return Policy
           </span>
         </label>
-        <Button className="w-full" size="lg" onClick={() => onPurchase(numericPrice, currency)} disabled={!isValidAmount || !termsAccepted}>
-          Buy tokens
+        <Button className="w-full" size="lg" onClick={() => onPurchase(numericPrice, currency)} disabled={loading || !isValidAmount || !termsAccepted}>
+          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Buy tokens'}
         </Button>
       </div>
     </motion.div>

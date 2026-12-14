@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Toaster } from 'sonner';
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -45,6 +46,8 @@ export default function RootLayout({
           {children}
           <Footer />
           <CookieBanner />
+          {/* Renders toast() messages, e.g. payment errors on the pricing pages */}
+          <Toaster position="top-center" richColors closeButton />
         </AuthProvider>
       </body>
     </html>

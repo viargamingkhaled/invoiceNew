@@ -116,9 +116,11 @@ export async function POST(req: Request) {
         data: { status: 'failed', errorMessage: result.error },
       });
 
+      // The provider's own message is kept in Payment.errorMessage and the logs;
+      // it can contain account details and means nothing to the customer.
       return NextResponse.json(
-        { error: result.error || 'Failed to create payment session' },
-        { status: 500 }
+        { error: 'Payments are temporarily unavailable. You have not been charged. Please try again later or contact support.' },
+        { status: 502 }
       );
     }
 

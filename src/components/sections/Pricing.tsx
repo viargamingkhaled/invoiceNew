@@ -178,6 +178,7 @@ export default function Pricing() {
           termsAccepted={termsAccepted}
           setTermsAccepted={setTermsAccepted}
           onPurchase={(amount) => handlePurchase('custom', 0, amount)}
+          loading={isLoading === 'custom'}
         />
       </div>
       <p className="mt-4 text-xs text-slate-500 text-center">All prices are final — no VAT is charged. Tokens deposit to your account after purchase (signed-in users only).</p>
@@ -190,11 +191,13 @@ function CustomHomeCard({
   termsAccepted,
   setTermsAccepted,
   onPurchase,
+  loading,
 }: {
   currency: Currency;
   termsAccepted: boolean;
   setTermsAccepted: (v: boolean) => void;
   onPurchase: (amount: number) => void;
+  loading: boolean;
 }) {
   const limits = CURRENCY_LIMITS[currency] || DEFAULT_LIMITS;
   const [priceInput, setPriceInput] = useState<string>(String(limits.min));
@@ -256,9 +259,9 @@ function CustomHomeCard({
             className="w-full"
             size="lg"
             onClick={() => onPurchase(numericPrice)}
-            disabled={!isValidAmount || !termsAccepted}
+            disabled={loading || !isValidAmount || !termsAccepted}
           >
-            Buy tokens
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Buy tokens'}
           </Button>
         </div>
       </Card>

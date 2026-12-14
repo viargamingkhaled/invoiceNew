@@ -8,8 +8,9 @@ import type { Currency } from './currency';
 
 // Spoynt API Configuration
 const SPOYNT_API_URL = process.env.SPOYNT_API_URL || 'https://api.spoynt.com';
-const SPOYNT_ACCOUNT_ID = process.env.SPOYNT_ACCOUNT_ID || '';
-const SPOYNT_API_KEY = process.env.SPOYNT_API_KEY || '';
+// trim: a stray space or newline pasted into the env value makes Spoynt answer 401
+const SPOYNT_ACCOUNT_ID = (process.env.SPOYNT_ACCOUNT_ID || '').trim();
+const SPOYNT_API_KEY = (process.env.SPOYNT_API_KEY || '').trim();
 const SPOYNT_PUBLIC_KEY = process.env.SPOYNT_PUBLIC_KEY || '';
 const SPOYNT_PRIVATE_KEY = process.env.SPOYNT_PRIVATE_KEY || '';
 
@@ -81,6 +82,11 @@ export async function createPaymentInvoice(params: CreatePaymentParams): Promise
     return { success: false, error: `Unsupported currency: ${params.currency}` };
   }
 
+  if (!SPOYNT_ACCOUNT_ID || !SPOYNT_API_KEY) {
+    console.error('❌ [SPOYNT LIB] SPOYNT_ACCOUNT_ID / SPOYNT_API_KEY is not set');
+    return { success: false, error: 'Spoynt credentials are not configured' };
+  }
+
   const requestBody = {
     data: {
       type: 'payment-invoices',
@@ -132,6 +138,9 @@ export async function createPaymentInvoice(params: CreatePaymentParams): Promise
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       console.error('❌ [SPOYNT LIB] API Error:', response.status, JSON.stringify(errorData, null, 2));
+      if (response.status === 401) {
+        console.error('❌ [SPOYNT LIB] Spoynt rejected our credentials: check SPOYNT_ACCOUNT_ID and SPOYNT_API_KEY');
+      }
       return {
         success: false,
         error: errorData.errors?.[0]?.detail || `API error: ${response.status}`,
