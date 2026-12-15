@@ -39,6 +39,12 @@ export function verifyCallbackSignature(rawBody: string, signature: string, isTe
     ? process.env.SPOYNT_TEST_PRIVATE_KEY || SPOYNT_PRIVATE_KEY
     : SPOYNT_PRIVATE_KEY;
   
+  // With an empty secret anyone could compute a valid signature
+  if (!secretKey) {
+    console.error('❌ [SPOYNT LIB] SPOYNT_PRIVATE_KEY is not set, rejecting callback');
+    return false;
+  }
+
   // Signature algorithm: base64(sha1(secret + body + secret))
   const expectedSignature = crypto
     .createHash('sha1')
