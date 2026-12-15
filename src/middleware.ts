@@ -2,15 +2,17 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /**
- * Middleware to capture Vercel's geo-IP country header and pass it to the client via cookie.
- * Header: x-vercel-ip-country (2-letter ISO country code, e.g. "NO" for Norway)
+ * Middleware to capture the host's geo-IP country header and pass it to the client via cookie.
+ * Header: x-vercel-ip-country on Vercel, cf-ipcountry behind Cloudflare
+ * (2-letter ISO country code, e.g. "NO" for Norway)
  * Cookie: geo-country (same value)
  */
 export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
-  // Read country from Vercel's geo header
-  const country = request.headers.get('x-vercel-ip-country') || '';
+  const header = request.headers.get('x-vercel-ip-country') || request.headers.get('cf-ipcountry') || '';
+  // Cloudflare sends XX for an unknown country and T1 for Tor
+  const country = /^[A-Z]{2}$/.test(header) && header !== 'XX' ? header : '';
 
   // Get existing cookie value
   const existingCookie = request.cookies.get('geo-country')?.value;

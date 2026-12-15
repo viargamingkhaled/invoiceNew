@@ -33,7 +33,9 @@ function getResendClient() {
 }
 
 function clientIpHash(req: Request): string | null {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip')?.trim();
+  // x-real-ip is set by the host (Vercel or our nginx). The first x-forwarded-for entry
+  // can come from the client behind nginx, so using it would let anyone dodge the limit.
+  const ip = req.headers.get('x-real-ip')?.trim() || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   if (!ip) return null;
   const salt = process.env.NEXTAUTH_SECRET || 'status-subscribe';
   return createHash('sha256').update(`${salt}:${ip}`).digest('hex');
